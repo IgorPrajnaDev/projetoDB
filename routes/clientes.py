@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
+import sqlite3
 from database import get_db
 
 bp = Blueprint('clientes', __name__, url_prefix='/clientes')
@@ -42,7 +43,7 @@ def novo():
             db.commit()
             flash('Cliente cadastrado com sucesso!', 'success')
             return redirect(url_for('clientes.list'))
-        except Exception:
+        except sqlite3.IntegrityError:
             flash('CPF já cadastrado.', 'danger')
             return render_template('clientes/form.html', cliente=None)
 
@@ -94,7 +95,7 @@ def editar(id):
             db.commit()
             flash('Cliente atualizado com sucesso!', 'success')
             return redirect(url_for('clientes.detail', id=id))
-        except Exception:
+        except sqlite3.IntegrityError:
             flash('CPF já cadastrado para outro cliente.', 'danger')
             return render_template('clientes/form.html', cliente=cliente)
 
@@ -113,7 +114,7 @@ def remover(id):
         db.execute('DELETE FROM clientes WHERE id = ?', (id,))
         db.commit()
         flash('Cliente removido com sucesso!', 'success')
-    except Exception:
+    except sqlite3.IntegrityError:
         flash('Não foi possível remover o cliente. Ele pode estar vinculado a vendas.', 'danger')
 
     return redirect(url_for('clientes.list'))

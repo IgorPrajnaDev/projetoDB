@@ -5,7 +5,7 @@ from database import get_db, close_db, init_db
 
 def create_app():
     app = Flask(__name__)
-    app.config['SECRET_KEY'] = 'farmacia-secret-key-2024'
+    app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'farmacia-secret-key-2024')
     app.config['DATABASE'] = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'farmacia.db')
 
     os.makedirs(app.instance_path, exist_ok=True)

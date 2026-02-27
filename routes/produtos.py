@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
+import sqlite3
 from database import get_db
 
 bp = Blueprint('produtos', __name__, url_prefix='/produtos')
@@ -139,7 +140,7 @@ def remover(id):
         db.execute('DELETE FROM produtos WHERE id = ?', (id,))
         db.commit()
         flash('Produto removido com sucesso!', 'success')
-    except Exception:
+    except sqlite3.IntegrityError:
         flash('Não foi possível remover o produto. Ele pode estar vinculado a vendas.', 'danger')
 
     return redirect(url_for('produtos.list'))

@@ -114,7 +114,7 @@ function adicionarItem() {
     const tr = document.createElement('tr');
     tr.innerHTML = `
         <td>
-            <select name="produto_ids[]" class="form-select form-select-sm produto-select" required onchange="atualizarPreco(this, ${idx})">
+            <select name="produto_ids[]" class="form-select form-select-sm produto-select" required onchange="atualizarPreco(this)">
                 <option value="">Selecione o produto</option>
                 ${produtos.map(p => `<option value="${p.id}" data-preco="${p.preco}" data-estoque="${p.estoque}">${p.nome} (Estoque: ${p.estoque})</option>`).join('')}
             </select>
@@ -127,7 +127,7 @@ function adicionarItem() {
     tbody.appendChild(tr);
 }
 
-function atualizarPreco(sel, idx) {
+function atualizarPreco(sel) {
     const opt = sel.options[sel.selectedIndex];
     const preco = parseFloat(opt.dataset.preco || 0);
     const tr = sel.closest('tr');

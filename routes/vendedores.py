@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
+import sqlite3
 from werkzeug.security import generate_password_hash
 from database import get_db
 
@@ -44,7 +45,7 @@ def novo():
             db.commit()
             flash('Vendedor cadastrado com sucesso!', 'success')
             return redirect(url_for('vendedores.list'))
-        except Exception:
+        except sqlite3.IntegrityError:
             flash('CPF já cadastrado.', 'danger')
             return render_template('vendedores/form.html', vendedor=None)
 
@@ -100,7 +101,7 @@ def editar(id):
             db.commit()
             flash('Vendedor atualizado com sucesso!', 'success')
             return redirect(url_for('vendedores.detail', id=id))
-        except Exception:
+        except sqlite3.IntegrityError:
             flash('CPF já cadastrado para outro vendedor.', 'danger')
             return render_template('vendedores/form.html', vendedor=vendedor)
 
@@ -119,7 +120,7 @@ def remover(id):
         db.execute('DELETE FROM vendedores WHERE id = ?', (id,))
         db.commit()
         flash('Vendedor removido com sucesso!', 'success')
-    except Exception:
+    except sqlite3.IntegrityError:
         flash('Não foi possível remover o vendedor. Ele pode estar vinculado a vendas.', 'danger')
 
     return redirect(url_for('vendedores.list'))
