@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}{% if cliente %}Editar Cliente{% else %}Novo Cliente{% endif %} — Farmácia{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>{% if cliente %}<i class="bi bi-pencil-square text-warning"></i> Editar Cliente{% else %}<i class="bi bi-person-plus text-success"></i> Novo Cliente{% endif %}</h2>
+    <a href="{{ url_for('clientes.list') }}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Nome <span class="text-danger">*</span></label>
+                    <input type="text" name="nome" class="form-control" required value="{{ cliente.nome if cliente else '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">CPF</label>
+                    <input type="text" name="cpf" class="form-control" placeholder="000.000.000-00" value="{{ cliente.cpf if cliente else '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Email</label>
+                    <input type="email" name="email" class="form-control" value="{{ cliente.email if cliente else '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Telefone</label>
+                    <input type="text" name="telefone" class="form-control" value="{{ cliente.telefone if cliente else '' }}">
+                </div>
+                <div class="col-12">
+                    <p class="fw-bold mb-1">Características especiais <small class="text-muted">(gera 10% de desconto)</small></p>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="torce_flamengo" id="torce_flamengo" {% if cliente and cliente.torce_flamengo %}checked{% endif %}>
+                        <label class="form-check-label" for="torce_flamengo">🏟 Torce pro Flamengo</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="assiste_one_piece" id="assiste_one_piece" {% if cliente and cliente.assiste_one_piece %}checked{% endif %}>
+                        <label class="form-check-label" for="assiste_one_piece">🏴‍☠️ Assiste One Piece</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="e_de_sousa" id="e_de_sousa" {% if cliente and cliente.e_de_sousa %}checked{% endif %}>
+                        <label class="form-check-label" for="e_de_sousa">📍 É de Sousa</label>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4">
+                <button type="submit" class="btn btn-success"><i class="bi bi-save"></i> Salvar</button>
+                <a href="{{ url_for('clientes.list') }}" class="btn btn-secondary ms-2">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

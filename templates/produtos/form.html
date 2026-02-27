@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}{% if produto %}Editar Produto{% else %}Novo Produto{% endif %} — Farmácia{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>{% if produto %}<i class="bi bi-pencil-square text-warning"></i> Editar Produto{% else %}<i class="bi bi-plus-circle text-primary"></i> Novo Produto{% endif %}</h2>
+    <a href="{{ url_for('produtos.list') }}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Nome <span class="text-danger">*</span></label>
+                    <input type="text" name="nome" class="form-control" required value="{{ produto.nome if produto else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Preço (R$) <span class="text-danger">*</span></label>
+                    <input type="number" name="preco" class="form-control" required step="0.01" min="0.01" value="{{ produto.preco if produto else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Estoque</label>
+                    <input type="number" name="quantidade_estoque" class="form-control" min="0" value="{{ produto.quantidade_estoque if produto else 0 }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Descrição</label>
+                    <textarea name="descricao" class="form-control" rows="3">{{ produto.descricao if produto else '' }}</textarea>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Categoria</label>
+                    <input type="text" name="categoria" class="form-control" value="{{ produto.categoria if produto else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Data de Validade</label>
+                    <input type="date" name="data_validade" class="form-control" value="{{ produto.data_validade if produto else '' }}">
+                </div>
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" name="fabricado_em_mari" id="fabricado_em_mari" {% if produto and produto.fabricado_em_mari %}checked{% endif %}>
+                        <label class="form-check-label" for="fabricado_em_mari">Fabricado em Marí</label>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4">
+                <button type="submit" class="btn btn-success"><i class="bi bi-save"></i> Salvar</button>
+                <a href="{{ url_for('produtos.list') }}" class="btn btn-secondary ms-2">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

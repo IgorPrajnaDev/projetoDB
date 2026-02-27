@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Relatórios — Farmácia{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-bar-chart text-info"></i> Relatórios</h2>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card text-center text-white bg-danger h-100">
+            <div class="card-body">
+                <i class="bi bi-cart-check" style="font-size:2rem"></i>
+                <h3 class="mt-2">{{ total_vendas }}</h3>
+                <p>Vendas Concluídas</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center text-white bg-success h-100">
+            <div class="card-body">
+                <i class="bi bi-currency-dollar" style="font-size:2rem"></i>
+                <h3 class="mt-2">R$ {{ '%.2f'|format(faturamento) }}</h3>
+                <p>Faturamento Total</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center h-100 {% if estoque_baixo > 0 %}text-white bg-warning{% else %}text-white bg-primary{% endif %}">
+            <div class="card-body">
+                <i class="bi bi-boxes" style="font-size:2rem"></i>
+                <h3 class="mt-2">{{ estoque_baixo }}</h3>
+                <p>Produtos com Estoque Baixo</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-calendar-month text-info" style="font-size:2rem"></i>
+                <h5 class="mt-2">Vendas Mensais</h5>
+                <p class="text-muted">Relatório agrupado por vendedor e mês.</p>
+                <a href="{{ url_for('relatorios.vendas_mensais') }}" class="btn btn-info text-white">Ver Relatório</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-boxes text-primary" style="font-size:2rem"></i>
+                <h5 class="mt-2">Relatório de Estoque</h5>
+                <p class="text-muted">Valor total do estoque e alertas de baixo estoque.</p>
+                <a href="{{ url_for('relatorios.estoque') }}" class="btn btn-primary">Ver Relatório</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-person-lines-fill text-success" style="font-size:2rem"></i>
+                <h5 class="mt-2">Relatório de Clientes</h5>
+                <p class="text-muted">Ranking de clientes por total gasto.</p>
+                <a href="{{ url_for('relatorios.clientes') }}" class="btn btn-success">Ver Relatório</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

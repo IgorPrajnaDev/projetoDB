@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Início — Farmácia{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1><i class="bi bi-capsule text-success"></i> Painel de Controle</h1>
+        <p class="text-muted">Bem-vindo ao Sistema de Gestão da Farmácia.</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card text-white bg-primary h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-box-seam" style="font-size:2.5rem"></i>
+                <h2 class="card-title mt-2">{{ counts.produtos }}</h2>
+                <p class="card-text">Produtos Cadastrados</p>
+            </div>
+            <div class="card-footer text-center">
+                <a href="{{ url_for('produtos.list') }}" class="text-white text-decoration-none">Ver produtos &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card text-white bg-success h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-people" style="font-size:2.5rem"></i>
+                <h2 class="card-title mt-2">{{ counts.clientes }}</h2>
+                <p class="card-text">Clientes Cadastrados</p>
+            </div>
+            <div class="card-footer text-center">
+                <a href="{{ url_for('clientes.list') }}" class="text-white text-decoration-none">Ver clientes &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card text-white bg-warning h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-person-badge" style="font-size:2.5rem"></i>
+                <h2 class="card-title mt-2">{{ counts.vendedores }}</h2>
+                <p class="card-text">Vendedores Cadastrados</p>
+            </div>
+            <div class="card-footer text-center">
+                <a href="{{ url_for('vendedores.list') }}" class="text-white text-decoration-none">Ver vendedores &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card text-white bg-danger h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-cart-check" style="font-size:2.5rem"></i>
+                <h2 class="card-title mt-2">{{ counts.vendas }}</h2>
+                <p class="card-text">Vendas Realizadas</p>
+            </div>
+            <div class="card-footer text-center">
+                <a href="{{ url_for('vendas.list') }}" class="text-white text-decoration-none">Ver vendas &rarr;</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white"><i class="bi bi-lightning"></i> Ações Rápidas</div>
+            <div class="card-body">
+                <a href="{{ url_for('produtos.novo') }}" class="btn btn-outline-primary mb-2 me-2"><i class="bi bi-plus-circle"></i> Novo Produto</a>
+                <a href="{{ url_for('clientes.novo') }}" class="btn btn-outline-success mb-2 me-2"><i class="bi bi-person-plus"></i> Novo Cliente</a>
+                <a href="{{ url_for('vendedores.novo') }}" class="btn btn-outline-warning mb-2 me-2"><i class="bi bi-person-badge"></i> Novo Vendedor</a>
+                <a href="{{ url_for('vendas.nova') }}" class="btn btn-outline-danger mb-2 me-2"><i class="bi bi-cart-plus"></i> Nova Venda</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white"><i class="bi bi-bar-chart"></i> Relatórios</div>
+            <div class="card-body">
+                <a href="{{ url_for('relatorios.vendas_mensais') }}" class="btn btn-outline-info mb-2 me-2"><i class="bi bi-calendar-month"></i> Vendas Mensais</a>
+                <a href="{{ url_for('relatorios.estoque') }}" class="btn btn-outline-secondary mb-2 me-2"><i class="bi bi-boxes"></i> Estoque</a>
+                <a href="{{ url_for('relatorios.clientes') }}" class="btn btn-outline-success mb-2 me-2"><i class="bi bi-person-lines-fill"></i> Clientes</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

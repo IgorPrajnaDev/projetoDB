@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}{% if vendedor %}Editar Vendedor{% else %}Novo Vendedor{% endif %} — Farmácia{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>{% if vendedor %}<i class="bi bi-pencil-square text-warning"></i> Editar Vendedor{% else %}<i class="bi bi-person-plus text-warning"></i> Novo Vendedor{% endif %}</h2>
+    <a href="{{ url_for('vendedores.list') }}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Nome <span class="text-danger">*</span></label>
+                    <input type="text" name="nome" class="form-control" required value="{{ vendedor.nome if vendedor else '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">CPF</label>
+                    <input type="text" name="cpf" class="form-control" placeholder="000.000.000-00" value="{{ vendedor.cpf if vendedor else '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Email</label>
+                    <input type="email" name="email" class="form-control" value="{{ vendedor.email if vendedor else '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Telefone</label>
+                    <input type="text" name="telefone" class="form-control" value="{{ vendedor.telefone if vendedor else '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">
+                        Senha {% if not vendedor %}<span class="text-danger">*</span>{% else %}<small class="text-muted">(deixe em branco para manter)</small>{% endif %}
+                    </label>
+                    <input type="password" name="senha" class="form-control" {% if not vendedor %}required{% endif %} placeholder="{% if vendedor %}Nova senha (opcional){% else %}Senha{% endif %}">
+                </div>
+            </div>
+            <div class="mt-4">
+                <button type="submit" class="btn btn-warning"><i class="bi bi-save"></i> Salvar</button>
+                <a href="{{ url_for('vendedores.list') }}" class="btn btn-secondary ms-2">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

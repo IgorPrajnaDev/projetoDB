@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Relatório de Clientes — Farmácia{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-person-lines-fill text-success"></i> Relatório de Clientes</h2>
+    <a href="{{ url_for('relatorios.index') }}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-striped table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Nome</th>
+                    <th>CPF</th>
+                    <th>Flags</th>
+                    <th>Total de Compras</th>
+                    <th>Total Gasto</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in dados %}
+                <tr>
+                    <td><a href="{{ url_for('clientes.detail', id=d.id) }}">{{ d.nome }}</a></td>
+                    <td>{{ d.cpf or '—' }}</td>
+                    <td>
+                        {% if d.torce_flamengo %}<span class="badge bg-danger me-1">🏟 FLA</span>{% endif %}
+                        {% if d.assiste_one_piece %}<span class="badge bg-warning text-dark me-1">🏴‍☠️ OP</span>{% endif %}
+                        {% if d.e_de_sousa %}<span class="badge bg-info text-dark">📍 Sousa</span>{% endif %}
+                    </td>
+                    <td><span class="badge bg-primary">{{ d.total_compras }}</span></td>
+                    <td><strong>R$ {{ '%.2f'|format(d.total_gasto) }}</strong></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted">Nenhum cliente cadastrado.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
