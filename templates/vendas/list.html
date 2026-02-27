@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Vendas — Farmácia{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-cart text-danger"></i> Vendas</h2>
+    <a href="{{ url_for('vendas.nova') }}" class="btn btn-danger"><i class="bi bi-cart-plus"></i> Nova Venda</a>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-striped table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Cliente</th>
+                    <th>Vendedor</th>
+                    <th>Data</th>
+                    <th>Pagamento</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in vendas %}
+                <tr {% if v.status_pagamento == 'cancelada' %}class="table-secondary text-muted"{% endif %}>
+                    <td>{{ v.id }}</td>
+                    <td>{{ v.cliente_nome }}</td>
+                    <td>{{ v.vendedor_nome }}</td>
+                    <td>{{ v.data_venda[:10] if v.data_venda else '—' }}</td>
+                    <td><span class="badge bg-secondary">{{ v.forma_pagamento }}</span></td>
+                    <td>
+                        {% if v.status_pagamento == 'cancelada' %}<span class="badge bg-danger">cancelada</span>
+                        {% elif v.status_pagamento == 'pago' %}<span class="badge bg-success">pago</span>
+                        {% else %}<span class="badge bg-warning text-dark">{{ v.status_pagamento }}</span>{% endif %}
+                    </td>
+                    <td>R$ {{ '%.2f'|format(v.total) }}</td>
+                    <td>
+                        <a href="{{ url_for('vendas.detail', id=v.id) }}" class="btn btn-sm btn-info text-white"><i class="bi bi-eye"></i></a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="text-center text-muted">Nenhuma venda registrada.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

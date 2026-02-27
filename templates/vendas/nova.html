@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block title %}Nova Venda — Farmácia{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-cart-plus text-danger"></i> Nova Venda</h2>
+    <a href="{{ url_for('vendas.list') }}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+</div>
+
+<form method="post" id="formVenda">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <label class="form-label fw-bold">Cliente <span class="text-danger">*</span></label>
+            <select name="cliente_id" id="cliente_id" class="form-select" required>
+                <option value="">Selecione o cliente</option>
+                {% for c in clientes %}
+                <option value="{{ c.id }}"
+                    data-flamengo="{{ c.torce_flamengo }}"
+                    data-onepiece="{{ c.assiste_one_piece }}"
+                    data-sousa="{{ c.e_de_sousa }}">
+                    {{ c.nome }}
+                </option>
+                {% endfor %}
+            </select>
+            <div id="descontoAviso" class="alert alert-success mt-2 p-2 d-none">
+                <i class="bi bi-tag-fill"></i> Este cliente tem <strong>10% de desconto</strong>!
+            </div>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-bold">Vendedor <span class="text-danger">*</span></label>
+            <select name="vendedor_id" class="form-select" required>
+                <option value="">Selecione o vendedor</option>
+                {% for v in vendedores %}
+                <option value="{{ v.id }}">{{ v.nome }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-bold">Forma de Pagamento <span class="text-danger">*</span></label>
+            <select name="forma_pagamento" class="form-select" required>
+                <option value="">Selecione</option>
+                <option value="dinheiro">Dinheiro</option>
+                <option value="cartao">Cartão</option>
+                <option value="boleto">Boleto</option>
+                <option value="pix">Pix</option>
+                <option value="berries">Berries</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-list-ul"></i> Itens da Venda</span>
+            <button type="button" class="btn btn-sm btn-success" onclick="adicionarItem()"><i class="bi bi-plus-circle"></i> Adicionar Item</button>
+        </div>
+        <div class="card-body p-0">
+            <table class="table mb-0" id="tabelaItens">
+                <thead class="table-light">
+                    <tr>
+                        <th>Produto</th>
+                        <th style="width:120px">Quantidade</th>
+                        <th style="width:130px">Preço Unit.</th>
+                        <th style="width:130px">Subtotal</th>
+                        <th style="width:60px"></th>
+                    </tr>
+                </thead>
+                <tbody id="itensBody">
+                    <!-- linhas adicionadas via JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="row mt-3 justify-content-end">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between"><span>Subtotal:</span><strong id="spanSubtotal">R$ 0,00</strong></div>
+                    <div class="d-flex justify-content-between text-success"><span>Desconto (10%):</span><strong id="spanDesconto">R$ 0,00</strong></div>
+                    <hr>
+                    <div class="d-flex justify-content-between fs-5"><span>Total:</span><strong id="spanTotal">R$ 0,00</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <button type="submit" class="btn btn-danger btn-lg"><i class="bi bi-check-circle"></i> Finalizar Venda</button>
+        <a href="{{ url_for('vendas.list') }}" class="btn btn-secondary btn-lg ms-2">Cancelar</a>
+    </div>
+</form>
+
+<script>
+const produtos = [
+    {% for p in produtos %}
+    { id: {{ p.id }}, nome: {{ p.nome|tojson }}, preco: {{ p.preco }}, estoque: {{ p.quantidade_estoque }} }{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+let temDesconto = false;
+
+document.getElementById('cliente_id').addEventListener('change', function() {
+    const opt = this.options[this.selectedIndex];
+    const flamengo = opt.dataset.flamengo === '1';
+    const onepiece = opt.dataset.onepiece === '1';
+    const sousa = opt.dataset.sousa === '1';
+    temDesconto = flamengo || onepiece || sousa;
+    document.getElementById('descontoAviso').classList.toggle('d-none', !temDesconto);
+    calcularTotal();
+});
+
+function adicionarItem() {
+    const tbody = document.getElementById('itensBody');
+    const idx = tbody.rows.length;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td>
+            <select name="produto_ids[]" class="form-select form-select-sm produto-select" required onchange="atualizarPreco(this, ${idx})">
+                <option value="">Selecione o produto</option>
+                ${produtos.map(p => `<option value="${p.id}" data-preco="${p.preco}" data-estoque="${p.estoque}">${p.nome} (Estoque: ${p.estoque})</option>`).join('')}
+            </select>
+        </td>
+        <td><input type="number" name="quantidades[]" class="form-control form-control-sm quantidade-input" min="1" value="1" required oninput="calcularLinhaTotal(this.closest('tr')); calcularTotal()"></td>
+        <td><input type="text" class="form-control form-control-sm preco-unit" readonly value="R$ 0,00"></td>
+        <td><input type="text" class="form-control form-control-sm subtotal-linha" readonly value="R$ 0,00"></td>
+        <td><button type="button" class="btn btn-sm btn-danger" onclick="removerItem(this)"><i class="bi bi-trash"></i></button></td>
+    `;
+    tbody.appendChild(tr);
+}
+
+function atualizarPreco(sel, idx) {
+    const opt = sel.options[sel.selectedIndex];
+    const preco = parseFloat(opt.dataset.preco || 0);
+    const tr = sel.closest('tr');
+    tr.querySelector('.preco-unit').value = 'R$ ' + preco.toFixed(2).replace('.', ',');
+    calcularLinhaTotal(tr);
+    calcularTotal();
+}
+
+function calcularLinhaTotal(tr) {
+    const preco = parseFloat(tr.querySelector('.preco-unit').value.replace('R$ ', '').replace(',', '.')) || 0;
+    const qty = parseInt(tr.querySelector('.quantidade-input').value) || 0;
+    tr.querySelector('.subtotal-linha').value = 'R$ ' + (preco * qty).toFixed(2).replace('.', ',');
+}
+
+function removerItem(btn) {
+    btn.closest('tr').remove();
+    calcularTotal();
+}
+
+function calcularTotal() {
+    let subtotal = 0;
+    document.querySelectorAll('#itensBody tr').forEach(tr => {
+        const preco = parseFloat(tr.querySelector('.preco-unit').value.replace('R$ ', '').replace(',', '.')) || 0;
+        const qty = parseInt(tr.querySelector('.quantidade-input').value) || 0;
+        subtotal += preco * qty;
+    });
+    const desconto = temDesconto ? subtotal * 0.10 : 0;
+    const total = subtotal - desconto;
+    document.getElementById('spanSubtotal').textContent = 'R$ ' + subtotal.toFixed(2).replace('.', ',');
+    document.getElementById('spanDesconto').textContent = 'R$ ' + desconto.toFixed(2).replace('.', ',');
+    document.getElementById('spanTotal').textContent = 'R$ ' + total.toFixed(2).replace('.', ',');
+}
+
+// Adicionar primeira linha ao carregar
+adicionarItem();
+</script>
+{% endblock %}

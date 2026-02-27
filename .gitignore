@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+farmacia.db
+.env
+venv/
+*.egg-info/
+instance/

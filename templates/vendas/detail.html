@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Venda #{{ venda.id }} — Farmácia{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-receipt text-danger"></i> Venda #{{ venda.id }}</h2>
+    <div>
+        {% if venda.status_pagamento != 'cancelada' %}
+        <form method="post" action="{{ url_for('vendas.cancelar', id=venda.id) }}" class="d-inline" onsubmit="return confirm('Cancelar esta venda e restaurar o estoque?')">
+            <button type="submit" class="btn btn-danger"><i class="bi bi-x-circle"></i> Cancelar Venda</button>
+        </form>
+        {% endif %}
+        <a href="{{ url_for('vendas.list') }}" class="btn btn-secondary ms-2"><i class="bi bi-arrow-left"></i> Voltar</a>
+    </div>
+</div>
+
+{% if venda.status_pagamento == 'cancelada' %}
+<div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> Esta venda foi <strong>cancelada</strong>. O estoque foi restaurado.</div>
+{% endif %}
+
+<div class="card mb-4">
+    <div class="card-header bg-danger text-white">Informações da Venda</div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <dl class="row">
+                    <dt class="col-sm-5">Cliente</dt>
+                    <dd class="col-sm-7">
+                        <a href="{{ url_for('clientes.detail', id=venda.cliente_id) }}">{{ venda.cliente_nome }}</a>
+                        {% if venda.torce_flamengo or venda.assiste_one_piece or venda.e_de_sousa %}
+                            <span class="badge bg-success ms-1">10% desc.</span>
+                        {% endif %}
+                    </dd>
+                    <dt class="col-sm-5">Vendedor</dt>
+                    <dd class="col-sm-7"><a href="{{ url_for('vendedores.detail', id=venda.vendedor_id) }}">{{ venda.vendedor_nome }}</a></dd>
+                    <dt class="col-sm-5">Data da Venda</dt>
+                    <dd class="col-sm-7">{{ venda.data_venda[:10] if venda.data_venda else '—' }}</dd>
+                </dl>
+            </div>
+            <div class="col-md-6">
+                <dl class="row">
+                    <dt class="col-sm-5">Forma de Pagamento</dt>
+                    <dd class="col-sm-7"><span class="badge bg-secondary">{{ venda.forma_pagamento }}</span></dd>
+                    <dt class="col-sm-5">Status</dt>
+                    <dd class="col-sm-7">
+                        {% if venda.status_pagamento == 'cancelada' %}<span class="badge bg-danger fs-6">cancelada</span>
+                        {% elif venda.status_pagamento == 'pago' %}<span class="badge bg-success fs-6">pago</span>
+                        {% else %}<span class="badge bg-warning text-dark fs-6">{{ venda.status_pagamento }}</span>{% endif %}
+                    </dd>
+                    <dt class="col-sm-5">Desconto</dt>
+                    <dd class="col-sm-7">R$ {{ '%.2f'|format(venda.desconto) }}</dd>
+                    <dt class="col-sm-5">Total</dt>
+                    <dd class="col-sm-7"><strong class="fs-5 text-success">R$ {{ '%.2f'|format(venda.total) }}</strong></dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4><i class="bi bi-list-ul"></i> Itens da Venda</h4>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Produto</th>
+                    <th>Quantidade</th>
+                    <th>Preço Unitário</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in itens %}
+                <tr>
+                    <td><a href="{{ url_for('produtos.detail', id=item.produto_id) }}">{{ item.produto_nome }}</a></td>
+                    <td>{{ item.quantidade }}</td>
+                    <td>R$ {{ '%.2f'|format(item.preco_unitario) }}</td>
+                    <td>R$ {{ '%.2f'|format(item.quantidade * item.preco_unitario) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="table-light">
+                    <td colspan="3" class="text-end fw-bold">Desconto:</td>
+                    <td class="text-success">- R$ {{ '%.2f'|format(venda.desconto) }}</td>
+                </tr>
+                <tr class="table-light">
+                    <td colspan="3" class="text-end fw-bold fs-5">Total:</td>
+                    <td class="fw-bold fs-5 text-success">R$ {{ '%.2f'|format(venda.total) }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+{% endblock %}

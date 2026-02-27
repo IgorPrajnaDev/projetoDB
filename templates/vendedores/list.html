@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Vendedores — Farmácia{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-person-badge text-warning"></i> Vendedores</h2>
+    <a href="{{ url_for('vendedores.novo') }}" class="btn btn-warning"><i class="bi bi-person-plus"></i> Novo Vendedor</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2">
+            <div class="col-md-4">
+                <input type="text" name="nome" class="form-control" placeholder="Buscar por nome" value="{{ filters.nome }}">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-warning"><i class="bi bi-search"></i> Buscar</button>
+                <a href="{{ url_for('vendedores.list') }}" class="btn btn-secondary ms-2"><i class="bi bi-x"></i> Limpar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-striped table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Nome</th>
+                    <th>CPF</th>
+                    <th>Email</th>
+                    <th>Telefone</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in vendedores %}
+                <tr>
+                    <td>{{ v.id }}</td>
+                    <td>{{ v.nome }}</td>
+                    <td>{{ v.cpf or '—' }}</td>
+                    <td>{{ v.email or '—' }}</td>
+                    <td>{{ v.telefone or '—' }}</td>
+                    <td>
+                        <a href="{{ url_for('vendedores.detail', id=v.id) }}" class="btn btn-sm btn-info text-white"><i class="bi bi-eye"></i></a>
+                        <a href="{{ url_for('vendedores.editar', id=v.id) }}" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
+                        <form method="post" action="{{ url_for('vendedores.remover', id=v.id) }}" class="d-inline" onsubmit="return confirm('Remover vendedor {{ v.nome }}?')">
+                            <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted">Nenhum vendedor encontrado.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

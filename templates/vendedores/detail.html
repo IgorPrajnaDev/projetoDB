@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}{{ vendedor.nome }} — Farmácia{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-person-badge text-warning"></i> {{ vendedor.nome }}</h2>
+    <div>
+        <a href="{{ url_for('vendedores.editar', id=vendedor.id) }}" class="btn btn-warning"><i class="bi bi-pencil"></i> Editar</a>
+        <a href="{{ url_for('vendedores.list') }}" class="btn btn-secondary ms-2"><i class="bi bi-arrow-left"></i> Voltar</a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">ID</dt>
+            <dd class="col-sm-9">{{ vendedor.id }}</dd>
+            <dt class="col-sm-3">Nome</dt>
+            <dd class="col-sm-9">{{ vendedor.nome }}</dd>
+            <dt class="col-sm-3">CPF</dt>
+            <dd class="col-sm-9">{{ vendedor.cpf or '—' }}</dd>
+            <dt class="col-sm-3">Email</dt>
+            <dd class="col-sm-9">{{ vendedor.email or '—' }}</dd>
+            <dt class="col-sm-3">Telefone</dt>
+            <dd class="col-sm-9">{{ vendedor.telefone or '—' }}</dd>
+            <dt class="col-sm-3">Cadastrado em</dt>
+            <dd class="col-sm-9">{{ vendedor.created_at }}</dd>
+        </dl>
+    </div>
+</div>
+
+<h4><i class="bi bi-cart"></i> Vendas Realizadas</h4>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-sm table-striped mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Data</th>
+                    <th>Cliente</th>
+                    <th>Pagamento</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in vendas %}
+                <tr>
+                    <td>{{ v.id }}</td>
+                    <td>{{ v.data_venda[:10] }}</td>
+                    <td>{{ v.cliente_nome }}</td>
+                    <td>{{ v.forma_pagamento }}</td>
+                    <td>
+                        {% if v.status_pagamento == 'cancelada' %}<span class="badge bg-danger">cancelada</span>
+                        {% elif v.status_pagamento == 'pago' %}<span class="badge bg-success">pago</span>
+                        {% else %}<span class="badge bg-warning text-dark">{{ v.status_pagamento }}</span>{% endif %}
+                    </td>
+                    <td>R$ {{ '%.2f'|format(v.total) }}</td>
+                    <td><a href="{{ url_for('vendas.detail', id=v.id) }}" class="btn btn-sm btn-info text-white"><i class="bi bi-eye"></i></a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted">Nenhuma venda registrada.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

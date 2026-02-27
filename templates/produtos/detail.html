@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}{{ produto.nome }} — Farmácia{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-box-seam text-primary"></i> {{ produto.nome }}</h2>
+    <div>
+        <a href="{{ url_for('produtos.editar', id=produto.id) }}" class="btn btn-warning"><i class="bi bi-pencil"></i> Editar</a>
+        <a href="{{ url_for('produtos.list') }}" class="btn btn-secondary ms-2"><i class="bi bi-arrow-left"></i> Voltar</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">ID</dt>
+            <dd class="col-sm-9">{{ produto.id }}</dd>
+            <dt class="col-sm-3">Nome</dt>
+            <dd class="col-sm-9">{{ produto.nome }}</dd>
+            <dt class="col-sm-3">Descrição</dt>
+            <dd class="col-sm-9">{{ produto.descricao or '—' }}</dd>
+            <dt class="col-sm-3">Preço</dt>
+            <dd class="col-sm-9">R$ {{ '%.2f'|format(produto.preco) }}</dd>
+            <dt class="col-sm-3">Estoque</dt>
+            <dd class="col-sm-9">
+                {% if produto.quantidade_estoque < 5 %}
+                    <span class="badge bg-danger fs-6">{{ produto.quantidade_estoque }} (Estoque Baixo)</span>
+                {% else %}
+                    {{ produto.quantidade_estoque }}
+                {% endif %}
+            </dd>
+            <dt class="col-sm-3">Categoria</dt>
+            <dd class="col-sm-9">{{ produto.categoria or '—' }}</dd>
+            <dt class="col-sm-3">Fabricado em Marí</dt>
+            <dd class="col-sm-9">{% if produto.fabricado_em_mari %}<span class="badge bg-success">Sim</span>{% else %}<span class="badge bg-secondary">Não</span>{% endif %}</dd>
+            <dt class="col-sm-3">Data de Validade</dt>
+            <dd class="col-sm-9">{{ produto.data_validade or '—' }}</dd>
+            <dt class="col-sm-3">Cadastrado em</dt>
+            <dd class="col-sm-9">{{ produto.created_at }}</dd>
+        </dl>
+    </div>
+</div>
+{% endblock %}
