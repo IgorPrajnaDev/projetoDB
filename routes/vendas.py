@@ -49,15 +49,15 @@ def nova():
         subtotal = 0.0
 
         for pid, qty_str in zip(produto_ids, quantidades):
+            produto = db.execute('SELECT * FROM produtos WHERE id = ?', (pid,)).fetchone()
             try:
                 qty = int(qty_str)
                 if qty <= 0:
                     raise ValueError
             except (ValueError, TypeError):
-                flash('Quantidade inválida.', 'danger')
+                nome_p = produto['nome'] if produto else f'ID {pid}'
+                flash(f'Quantidade inválida para o produto "{nome_p}". Informe um número inteiro positivo.', 'danger')
                 return redirect(url_for('vendas.nova'))
-
-            produto = db.execute('SELECT * FROM produtos WHERE id = ?', (pid,)).fetchone()
             if produto is None:
                 flash(f'Produto ID {pid} não encontrado.', 'danger')
                 return redirect(url_for('vendas.nova'))
